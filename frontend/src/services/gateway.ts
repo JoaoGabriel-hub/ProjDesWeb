@@ -106,3 +106,64 @@ interface ConectarSSEOptions {
 }
 
 class ErroFatalSSE extends Error {}
+
+
+export function conectarRespostasSSE({
+    token,
+    onResposta,
+    onStatus,
+}: ConectarSSEOptions): () => void {
+    if (USE_MOCK) {
+        mockListener = onResposta;
+        onStatus('conectado');
+        return () => {
+            mockListener = null;
+            onStatus('desconectado');
+        };
+    }
+
+    const controller = new AbortController();
+    onStatus('conectado');
+
+    fetchEventSource(`${BASE_URL}${ENDPOINT_SSE}`, {
+        method: 'GET',
+        headers: criarHeaders(token, { Accept: 'text/event-stream' }), 
+        signal: controller.signal,
+        openWhenHidden: true, 
+        
+        async onopen(response) {
+            if (response.ok) {
+                onStatus('conectado');
+                return;
+            }
+            if (response.status === 401 || response.status === 403) {
+                throw new ErroFatalSSE('Sessão expirada ou token JWT inválido');
+            }
+            throw new Error(`Falha ao abrir SSE (HTTP ${response.status})`);
+        },
+
+        onmessage(event) {
+            if (!event.data) return;
+            try { 
+                const mensagem = JSON.parse(event.data) as RespostaMessage;
+                onResposta(mensagem);
+            } catch (err) {
+                console.error('Erro ao ler JSON vindo do SSE:', err, event.data);
+            }
+        },
+
+        onerror(err) {
+            onStatus('erro');
+            if (err instanceof ErroFatalSSE) {
+                throw err;
+            }
+        },  
+    }).catch((err) => {
+    console.error('Conexão SSE encerrada:', err);
+    });
+
+  return () => {
+    controller.abort();
+    onStatus('desconectado');
+  };
+}
