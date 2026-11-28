@@ -49,3 +49,60 @@ export async function login(usuario: string, senha: string): Promise<string> {
 
     return token;
 }
+
+export async function enviarPergunta(
+    pergunta: string,
+    token: string | null, 
+): Promise<PerguntaResponse> {
+    // Simulação para testar --> Gateway ainda não está pronto
+    // TODO[David]: Remover após tudo estar concluído
+    if (USE_MOCK) {
+        const correlationId = crypto.randomUUID();
+
+        setTimeout(() => {
+            if (!mockListener) return;
+            const simularErro = pergunta.toLocaleLowerCase().includes('erro');
+            const respostaSimulada: RespostaMessage = simularErro ? {
+                correlationId,
+                userId: 'aluno-mock',
+                resposta: null,
+                sucesso: false,
+                erro: 'Serviço de IA indisponível no momento (simulando).',
+                respondidaEm: new Date().toISOString(),
+            } 
+            : {
+                correlationId,
+                userId: 'aluno-mock',
+                // Resposta aleatória, só pra testar... 
+                resposta: `### Resposta simulada \n\nVocê perguntou: **"${pergunta}"**.\n\nNo fluxo real, o **Worker** (Spring AI) vai responder de forma didática usando a LLM e devolver pelo RabbitMQ → Gateway → SSE.`,
+                sucesso: true,
+                erro: null,
+                respondidaEm: new Date().toISOString(),
+            };
+
+            mockListener(respostaSimulada);
+        }, 2000);
+        return { correlationId };
+    }
+
+    const body: PerguntaRequest = { pergunta };
+    const response = await fetch(`${BASE_URL}${ENDPOINT_PERGUNTAS}`, {
+        method: 'POST',
+        headers: criarHeaders(token, { 'Content-Type': 'application/json'}),
+        body: JSON.stringify(body),
+    });
+
+    if(!response.ok) {
+        throw new Error(`Erro ao enviar pergunta (HTTP ${response.status})`);
+    }
+
+    return (await response.json()) as PerguntaResponse;
+}
+
+interface ConectarSSEOptions {
+    token: string | null;
+    onResposta: (mensagem: RespostaMessage) => void;
+    onStatus: (status: StatusConexao) => void;
+}
+
+class ErroFatalSSE extends Error {}
