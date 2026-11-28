@@ -1,0 +1,179 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background-color: #0e0e0d;
+  color: #ece9e2;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 760px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #262624;
+}
+
+.header h1 {
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.header h1 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.65rem;
+}
+
+.status-grupo {
+  display: flex;
+  gap: 8px;
+}
+
+.tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border: 1px solid #2e2e2b;
+  color: #9a968c;
+}
+
+.tag-conectado {
+  border-color: #3f6b54;
+  color: #8cc4a7;
+}
+
+.tag-erro {
+  border-color: #7a3533;
+  color: #e38d8a;
+}
+
+.lista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vazio {
+  margin: auto 0;
+  text-align: center;
+  color: #7d7a72;
+  font-size: 0.95rem;
+}
+
+.item {
+  border: 1px solid #262624;
+  background: #141413;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pergunta {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #222220;
+}
+
+.rotulo {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7d7a72;
+  margin-bottom: 4px;
+}
+
+.aguardando {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  color: #d97745;
+}
+
+.erro {
+  color: #e38d8a;
+  font-size: 0.9rem;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.markdown p {
+  margin-bottom: 8px;
+}
+
+.markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #262624;
+}
+
+.linha-input {
+  display: flex;
+  gap: 10px;
+}
+
+.linha-input input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid #2e2e2b;
+  background: #141413;
+  color: #ece9e2;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.linha-input input:focus {
+  outline: none;
+  border-color: #7d7a72;
+}
+
+.linha-input button {
+  padding: 11px 20px;
+  border: 1px solid #ece9e2;
+  background: #ece9e2;
+  color: #0e0e0d;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.linha-input button:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.linha-input button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

@@ -74,7 +74,7 @@ export async function enviarPergunta(
                 correlationId,
                 userId: 'aluno-mock',
                 // Resposta aleatória, só pra testar... 
-                resposta: `### Resposta simulada \n\nVocê perguntou: **"${pergunta}"**.\n\nNo fluxo real, o **Worker** (Spring AI) vai responder de forma didática usando a LLM e devolver pelo RabbitMQ → Gateway → SSE.`,
+                resposta: `Se você recebeu essa mensagem então o sistema está funcionando!`,
                 sucesso: true,
                 erro: null,
                 respondidaEm: new Date().toISOString(),
