@@ -39,10 +39,10 @@ export async function login(usuario: string, senha: string): Promise<string> {
     }
     const data = (await response.json()) as {
         token?: string;
-        acessToken?: string;
+        accessToken?: string;
         jwt?: string;
     };
-    const token = data.token ?? data.acessToken ?? data.jwt;
+    const token = data.token ?? data.accessToken ?? data.jwt;
     if (!token) {
         throw new Error('Gateway não retornou um token JWT válido.')
     }
@@ -123,7 +123,7 @@ export function conectarRespostasSSE({
     }
 
     const controller = new AbortController();
-    onStatus('conectado');
+    onStatus('conectando');
 
     fetchEventSource(`${BASE_URL}${ENDPOINT_SSE}`, {
         method: 'GET',
