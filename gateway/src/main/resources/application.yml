@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: gateway
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:desweb}
+    password: ${RABBITMQ_PASSWORD:desweb}
+
+gateway:
+  sse:
+    timeout: ${GATEWAY_SSE_TIMEOUT:1800000}

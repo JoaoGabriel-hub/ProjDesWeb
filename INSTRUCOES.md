@@ -11,7 +11,7 @@ dev-web/
 ├── pom.xml              ← pom PAI: versões de Java, Spring Boot e Spring AI (Parte 1)
 ├── docker-compose.yml   ← RabbitMQ e Ollama (Parte 1)
 ├── contratos/           ← mensagens e configuração do RabbitMQ (Parte 1)
-├── gateway/             ← Spring Boot Web (Parte 2)
+├── gateway/             ← Spring Boot Web + RabbitMQ + SSE (Parte 2)
 ├── worker/              ← Spring Boot sem Web, chama a LLM (Parte 3)
 └── frontend/            ← React (Parte 4)
 ```
@@ -92,6 +92,27 @@ E apague a propriedade `<java.version>`. No Worker, apague também o bloco `<dep
 Se aparecer **BUILD SUCCESS**, está pronto. Próximo passo: [`STEPS.md`](STEPS.md).
 
 ---
+
+## 5. Executar o Gateway (Parte 2)
+
+O módulo `gateway` já está incluído no build da raiz. Com o RabbitMQ iniciado,
+execute na raiz do repositório:
+
+```powershell
+.\mvnw.cmd install -DskipTests
+.\mvnw.cmd -pl gateway spring-boot:run
+```
+
+O Gateway escuta na porta `8080`. As rotas `POST /perguntas` e `GET /stream`
+exigem um `Principal` com o nome do usuário; chamadas sem essa identidade
+recebem HTTP 401. A emissão e validação JWT serão integradas depois do
+alinhamento com a Parte 1. O corpo do POST é `{"pergunta":"O que é escopo?"}`;
+em caso de sucesso, o Gateway responde HTTP 202 com o `correlationId`.
+
+O `GET /stream` mantém um emitter SSE por usuário e envia respostas como
+eventos `resposta`. Conecte o stream antes de enviar perguntas. Para alterar
+o timeout padrão de 30 minutos, configure `GATEWAY_SSE_TIMEOUT` em
+milissegundos.
 
 ## Status da Parte 1
 
