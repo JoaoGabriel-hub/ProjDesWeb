@@ -1,9 +1,14 @@
 package br.com.tutoria.contratos;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.AnonymousQueue;
 import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -14,7 +19,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -53,6 +57,15 @@ class MensageriaConfigIT {
 
     @Test
     void devePublicarEConsumirUmaPerguntaEmJson() {
+        Queue filaDeTeste = new AnonymousQueue();
+        String nomeFila = amqpAdmin.declareQueue(filaDeTeste);
+        String routingKeyDeTeste = "it." + UUID.randomUUID();
+
+        amqpAdmin.declareBinding(BindingBuilder
+                .bind(filaDeTeste)
+                .to(new DirectExchange(RabbitNames.PERGUNTAS_EXCHANGE))
+                .with(routingKeyDeTeste));
+
         PerguntaMessage enviada = new PerguntaMessage(
                 UUID.randomUUID().toString(),
                 "usuario-teste",
@@ -60,16 +73,26 @@ class MensageriaConfigIT {
                 Instant.now()
         );
 
-        rabbitTemplate.convertAndSend(
-                RabbitNames.PERGUNTAS_EXCHANGE,
-                RabbitNames.PERGUNTAS_ROUTING_KEY,
-                enviada
-        );
+        try {
+            rabbitTemplate.convertAndSend(
+                    RabbitNames.PERGUNTAS_EXCHANGE,
+                    routingKeyDeTeste,
+                    enviada
+            );
 
-        Object recebida = rabbitTemplate.receiveAndConvert(RabbitNames.PERGUNTAS_QUEUE, 5000);
+            PerguntaMessage recebida = rabbitTemplate.receiveAndConvert(
+                    nomeFila,
+                    5000,
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
 
-        PerguntaMessage pergunta = assertInstanceOf(PerguntaMessage.class, recebida);
-        assertEquals(enviada.correlationId(), pergunta.correlationId());
-        assertEquals(enviada.pergunta(), pergunta.pergunta());
+            assertNotNull(recebida);
+            assertEquals(enviada.correlationId(), recebida.correlationId());
+            assertEquals(enviada.userId(), recebida.userId());
+            assertEquals(enviada.pergunta(), recebida.pergunta());
+        } finally {
+            amqpAdmin.deleteQueue(nomeFila);
+        }
     }
 }
