@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Markdown from 'react-markdown';
+import { Login } from './components/login';
 import {
   conectarRespostasSSE,
   enviarPergunta,
@@ -11,6 +12,10 @@ import type {
   StatusConexao,
 } from './types/conversa';
 
+const REQUIRE_AUTH = import.meta.env.VITE_REQUIRE_AUTH !== 'false';
+const STORAGE_TOKEN = 'tutoria_token';
+const STORAGE_USUARIO = 'tutoria_usuario';
+
 const LABEL_CONEXAO: Record<StatusConexao, string> = {
   conectado: 'SSE conectado',
   conectando: 'Conectando...',
@@ -19,6 +24,12 @@ const LABEL_CONEXAO: Record<StatusConexao, string> = {
 };
 
 function App() {
+  const [token, setToken] = useState<string | null>(() =>
+    localStorage.getItem(STORAGE_TOKEN),
+  );
+  const [usuario, setUsuario] = useState<string | null>(() =>
+    localStorage.getItem(STORAGE_USUARIO),
+  );
   const [interacoes, setInteracoes] = useState<InteracaoConversa[]>([]);
   const [textoPergunta, setTextoPergunta] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -26,9 +37,11 @@ function App() {
   const [statusConexao, setStatusConexao] =
     useState<StatusConexao>('desconectado');
 
-  const token: string | null = null;
-
   useEffect(() => {
+    if (REQUIRE_AUTH && !token) {
+      return;
+    }
+
     const desconectar = conectarRespostasSSE({
       token,
       onStatus: setStatusConexao,
@@ -54,6 +67,22 @@ function App() {
       desconectar();
     };
   }, [token]);
+
+  function handleLoginSucesso(novoToken: string, nomeUsuario: string) {
+    localStorage.setItem(STORAGE_TOKEN, novoToken);
+    localStorage.setItem(STORAGE_USUARIO, nomeUsuario);
+    setToken(novoToken);
+    setUsuario(nomeUsuario);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem(STORAGE_TOKEN);
+    localStorage.removeItem(STORAGE_USUARIO);
+    setToken(null);
+    setUsuario(null);
+    setInteracoes([]);
+    setErroEnvio(null);
+  }
 
   async function handleEnviar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,6 +113,10 @@ function App() {
     }
   }
 
+  if (REQUIRE_AUTH && !token) {
+    return <Login onLoginSucesso={handleLoginSucesso} />;
+  }
+
   return (
     <div className="container">
       <header className="header">
@@ -96,6 +129,12 @@ function App() {
           <span className={`tag tag-${statusConexao}`}>
             {LABEL_CONEXAO[statusConexao]}
           </span>
+          {usuario && <span className="tag">{usuario}</span>}
+          {REQUIRE_AUTH && (
+            <button type="button" className="btn-sair" onClick={handleLogout}>
+              Sair
+            </button>
+          )}
         </div>
       </header>
 

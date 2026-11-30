@@ -177,3 +177,96 @@ body {
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+.login-container {
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 380px;
+  border: 1px solid #262624;
+  background: #141413;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.login-topo h1 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.9rem;
+}
+
+.login-sub {
+  font-size: 0.88rem;
+  color: #8a8780;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo input {
+  padding: 10px 12px;
+  border: 1px solid #2e2e2b;
+  background: #0e0e0d;
+  color: #ece9e2;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: #7d7a72;
+}
+
+.btn-primario {
+  margin-top: 4px;
+  padding: 11px 20px;
+  border: 1px solid #ece9e2;
+  background: #ece9e2;
+  color: #0e0e0d;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.btn-primario:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-sair {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border: 1px solid #2e2e2b;
+  background: transparent;
+  color: #ece9e2;
+  cursor: pointer;
+}
+
+.btn-sair:hover {
+  border-color: #7d7a72;
+}
