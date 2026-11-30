@@ -11,8 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import java.security.Principal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 public class PerguntaController {
@@ -27,9 +26,8 @@ public class PerguntaController {
 
     @PostMapping("/perguntas")
     public ResponseEntity<?> publicarPergunta(@RequestBody(required = false) PerguntaRequest request,
-                                              Principal principal) {
-        String userId = authenticatedUserId(principal);
-        if (userId == null) {
+                                              @AuthenticationPrincipal String userId) {
+        if (userId == null || userId.isBlank()) {
             return unauthorized();
         }
         if (request == null || request.pergunta() == null || request.pergunta().isBlank()) {
@@ -41,9 +39,8 @@ public class PerguntaController {
     }
 
     @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public ResponseEntity<?> abrirStream(Principal principal) {
-        String userId = authenticatedUserId(principal);
-        if (userId == null) {
+    public ResponseEntity<?> abrirStream(@AuthenticationPrincipal String userId) {
+        if (userId == null || userId.isBlank()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -52,13 +49,6 @@ public class PerguntaController {
                 .header(HttpHeaders.CACHE_CONTROL, "no-cache")
                 .header("X-Accel-Buffering", "no")
                 .body(emitter);
-    }
-
-    private String authenticatedUserId(Principal principal) {
-        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
-            return null;
-        }
-        return principal.getName();
     }
 
     private ResponseEntity<ApiError> unauthorized() {

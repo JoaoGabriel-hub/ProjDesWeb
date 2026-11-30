@@ -10,3 +10,12 @@ spring:
 gateway:
   sse:
     timeout: ${GATEWAY_SSE_TIMEOUT:1800000}
+
+api:
+  security:
+    token:
+      secret: troque-por-uma-chave-com-pelo-menos-32-caracteres
+
+jwt:
+  security:
+    accessTokenExpiration: 7200

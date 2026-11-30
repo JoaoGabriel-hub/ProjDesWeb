@@ -5,8 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
-import java.security.Principal;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -29,10 +27,10 @@ class PerguntaControllerTest {
     }
 
     @Test
-    void devePublicarPerguntaComIdDoPrincipalEDevolverCorrelationId() {
+    void devePublicarPerguntaComIdDoUsuarioAutenticadoEDevolverCorrelationId() {
         when(publisher.publicar("aluno-1", "O que é escopo?")).thenReturn("correlation-1");
 
-        var response = controller.publicarPergunta(new PerguntaRequest(" O que é escopo? "), principal("aluno-1"));
+        var response = controller.publicarPergunta(new PerguntaRequest(" O que é escopo? "), "aluno-1");
 
         assertEquals(HttpStatus.ACCEPTED, response.getStatusCode());
         PerguntaAccepted body = assertInstanceOf(PerguntaAccepted.class, response.getBody());
@@ -41,7 +39,7 @@ class PerguntaControllerTest {
     }
 
     @Test
-    void deveRejeitarPerguntaSemPrincipalSemPublicar() {
+    void deveRejeitarPerguntaSemUsuarioAutenticadoSemPublicar() {
         var response = controller.publicarPergunta(new PerguntaRequest("O que é escopo?"), null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
@@ -53,7 +51,7 @@ class PerguntaControllerTest {
 
     @Test
     void deveRejeitarPerguntaVazia() {
-        var response = controller.publicarPergunta(new PerguntaRequest("   "), principal("aluno-1"));
+        var response = controller.publicarPergunta(new PerguntaRequest("   "), "aluno-1");
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         verify(publisher, never()).publicar(
@@ -63,7 +61,7 @@ class PerguntaControllerTest {
     }
 
     @Test
-    void deveRejeitarStreamSemPrincipal() {
+    void deveRejeitarStreamSemUsuarioAutenticado() {
         var response = controller.abrirStream(null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
@@ -71,7 +69,4 @@ class PerguntaControllerTest {
         verify(emitterRegistry, never()).open(org.mockito.ArgumentMatchers.anyString());
     }
 
-    private Principal principal(String userId) {
-        return () -> userId;
-    }
 }

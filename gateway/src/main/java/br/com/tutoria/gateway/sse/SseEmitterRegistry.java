@@ -20,8 +20,16 @@ public class SseEmitterRegistry {
     }
 
     public SseEmitter open(String userId) {
-        return open(userId, new SseEmitter(timeoutMillis));
+    SseEmitter emitter = open(userId, new SseEmitter(timeoutMillis));
+    try {
+        emitter.send(SseEmitter.event().comment("connected"));
+    } catch (IOException | IllegalStateException exception) {
+        emitters.remove(userId, emitter);
+        emitter.completeWithError(exception);
+        throw new IllegalStateException("Falha ao iniciar o stream SSE do usuário " + userId + ".", exception);
     }
+    return emitter;
+}
 
     SseEmitter open(String userId, SseEmitter emitter) {
         if (userId == null || userId.isBlank()) {
