@@ -109,60 +109,88 @@ class ErroFatalSSE extends Error {}
 
 
 export function conectarRespostasSSE({
-    token,
-    onResposta,
-    onStatus,
+  token,
+  onResposta,
+  onStatus,
 }: ConectarSSEOptions): () => void {
-    if (USE_MOCK) {
-        mockListener = onResposta;
-        onStatus('conectado');
-        return () => {
-            mockListener = null;
-            onStatus('desconectado');
-        };
-    }
+  if (USE_MOCK) {
+    mockListener = onResposta;
+    onStatus('conectado');
+    return () => {
+      mockListener = null;
+      onStatus('desconectado');
+    };
+  }
 
-    const controller = new AbortController();
+  let ativo = true;
+  let controller = new AbortController();
+  let timerReconexao: number | undefined;
+
+  // Remove "last-event-id" nas reconexões porque o CORS do módulo auth
+  // libera apenas Authorization, Content-Type e Accept.
+  const fetchSemLastEventId: typeof fetch = (input, init) => {
+    const headers = new Headers(init?.headers);
+    headers.delete('last-event-id');
+    return fetch(input, { ...init, headers });
+  };
+
+  function abrirConexao() {
+    if (!ativo) return;
+
+    controller = new AbortController();
     onStatus('conectando');
 
     fetchEventSource(`${BASE_URL}${ENDPOINT_SSE}`, {
-        method: 'GET',
-        headers: criarHeaders(token, { Accept: 'text/event-stream' }), 
-        signal: controller.signal,
-        openWhenHidden: true, 
-        
-        async onopen(response) {
-            if (response.ok) {
-                onStatus('conectado');
-                return;
-            }
-            if (response.status === 401 || response.status === 403) {
-                throw new ErroFatalSSE('Sessão expirada ou token JWT inválido');
-            }
-            throw new Error(`Falha ao abrir SSE (HTTP ${response.status})`);
-        },
+      method: 'GET',
+      headers: criarHeaders(token, { Accept: 'text/event-stream' }),
+      signal: controller.signal,
+      openWhenHidden: true,
+      fetch: fetchSemLastEventId,
 
-        onmessage(event) {
-            if (!event.data) return;
-            try { 
-                const mensagem = JSON.parse(event.data) as RespostaMessage;
-                onResposta(mensagem);
-            } catch (err) {
-                console.error('Erro ao ler JSON vindo do SSE:', err, event.data);
-            }
-        },
+      async onopen(response) {
+        if (response.ok) {
+          onStatus('conectado');
+          return;
+        }
+        if (response.status === 401 || response.status === 403) {
+          throw new ErroFatalSSE('Sessão expirada ou token JWT inválido.');
+        }
+        throw new Error(`Falha ao abrir SSE (HTTP ${response.status})`);
+      },
 
-        onerror(err) {
-            onStatus('erro');
-            if (err instanceof ErroFatalSSE) {
-                throw err;
-            }
-        },  
+      onmessage(event) {
+        if (!event.data) return;
+        try {
+          const mensagem = JSON.parse(event.data) as RespostaMessage;
+          onResposta(mensagem);
+        } catch (err) {
+          console.error('Erro ao ler JSON vindo do SSE:', err, event.data);
+        }
+      },
+
+      onclose() {
+        if (ativo) {
+          onStatus('conectando');
+          timerReconexao = window.setTimeout(abrirConexao, 50);
+        }
+      },
+
+      onerror(err) {
+        onStatus('erro');
+        if (err instanceof ErroFatalSSE) {
+          throw err;
+        }
+      },
     }).catch((err) => {
-    console.error('Conexão SSE encerrada:', err);
+      console.error('Conexão SSE encerrada:', err);
     });
+  }
+
+  abrirConexao();
 
   return () => {
+    ativo = false;
+    window.clearTimeout(timerReconexao);
     controller.abort();
     onStatus('desconectado');
   };
