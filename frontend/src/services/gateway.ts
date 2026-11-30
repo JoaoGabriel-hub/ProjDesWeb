@@ -9,7 +9,7 @@ import type {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 const ENDPOINT_PERGUNTAS = import.meta.env.VITE_ENDPOINT_PERGUNTAS ?? '/perguntas';
 const ENDPOINT_SSE = import.meta.env.VITE_ENDPOINT_SSE ?? '/respostas/stream';
-const ENDPOINT_LOGIN = import.meta.env.VITE_ENDPOINT_LOGIN ?? '/auth/login';
+const ENDPOINT_LOGIN = import.meta.env.VITE_ENDPOINT_LOGIN ?? '/autenticacao/login';
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
@@ -32,7 +32,7 @@ export async function login(usuario: string, senha: string): Promise<string> {
     const response = await fetch(`${BASE_URL}${ENDPOINT_LOGIN}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json'},
-        body: JSON.stringify({ username: usuario, password: senha}),
+        body: JSON.stringify({ usuario, senha }),
     });
     if (!response.ok){
         throw new Error(`Falha no login (HTTP ${response.status})`);
